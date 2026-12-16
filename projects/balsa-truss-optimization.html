@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Balsa Truss Design and Optimization | Aidan Marley</title>
+  <meta name="description" content="A lightweight balsa truss designed for maximum strength-to-weight under compression, refined with Python tools I wrote to automate its NX Nastran analysis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Aidan Marley</a>
+    <ul class="nav-links">
+      <li><a href="../index.html#projects">Projects</a></li>
+      <li><a href="../index.html#background">Education &amp; Skills</a></li>
+      <li><a href="../index.html#about">About</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a class="nav-btn primary" href="../assets/Aidan_Marley_Resume.pdf">Resume</a>
+      <a class="nav-btn" href="mailto:amarley@u.rochester.edu">Email</a>
+      <a class="nav-btn" href="https://www.linkedin.com/in/aidan-marley">LinkedIn</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <p class="crumb"><a href="../index.html#projects">← All projects</a></p>
+
+  <header class="proj-head">
+    <ul class="tags"><li>Structures</li><li>NX Nastran</li><li>FEA</li><li>Buckling Analysis</li><li>Python</li><li>Design Optimization</li></ul>
+    <h1>Balsa Truss Design and Optimization</h1>
+    <p class="one-line">A lightweight balsa truss I designed for maximum strength-to-weight under compression, refined with Python tools I wrote to automate its NX Nastran analysis and optimize its joint positions. It had the highest predicted strength-to-weight ratio of 23 teams.</p>
+  </header>
+
+  <figure class="hero-fig" style="aspect-ratio:auto">
+    <img src="../assets/truss/hero.jpg" alt="Final optimized balsa truss in NX: isometric and side views of two tapered, braced legs joined at a top platform" style="max-width:640px;margin:0 auto;display:block" data-ph="Hero: final optimized truss">
+    <figcaption><b>The final optimized truss</b> in NX, isometric and side views. Member thickness shows the modeled cross-sections.</figcaption>
+  </figure>
+
+  <dl class="glance">
+    <div><dt>Context</dt><dd>Mechanical Design course project, Fall 2026, University of Rochester; team of three</dd></div>
+    <div><dt>My role</dt><dd>Designed the truss (my concept was selected from the team's three); built the NX Nastran model; wrote the Python automation and optimization scripts; helped build and load-test the structure</dd></div>
+    <div><dt>Tools</dt><dd>Siemens NX, NX Nastran (SOL&nbsp;105 static and linear buckling), Python, Excel</dd></div>
+    <div><dt>Result</dt><dd>Predicted strength-to-weight ratio of 5,957.5, the highest of 23 teams (class simulation award); stress-failure and buckling loads within 1% of each other</dd></div>
+  </dl>
+
+  <div class="content">
+    <h2>Project Objective</h2>
+    <ul>
+      <li>Design a balsa truss that carries the most compressive load for its weight, built only from supplied balsa stock and glue.</li>
+      <li>Fit the test rig: 18.25&nbsp;in tall, a 4&nbsp;in clear opening through the center, loaded through a 6&nbsp;in plate, and able to carry at least 10&nbsp;lbf.</li>
+      <li>Keep the predicted structural weight under 0.15&nbsp;lbf. The load counted toward strength-to-weight was capped at 250&nbsp;lbf.</li>
+    </ul>
+
+    <h2>Concept Selection</h2>
+    <ul>
+      <li>Each team member modeled and analyzed a different truss concept in NX Nastran. We compared them in a Pugh matrix on current predicted strength-to-weight, potential for further gains, ease of assembly and robustness to material and size variation.</li>
+      <li>My concept (Design&nbsp;1, left) scored highest and became the team's baseline. Its predicted buckling load was already above the 250&nbsp;lbf cap, so the rest of the project focused on cutting weight.</li>
+    </ul>
+    <div class="fig-row three eq" style="margin-top:16px">
+      <figure><img src="../assets/truss/concept-1.jpg" alt="Design 1: tapered two-leg truss with diagonal bracing" data-ph="Figure: Design 1"><figcaption>Design&nbsp;1 (mine): predicted S/W 4,409.</figcaption></figure>
+      <figure><img src="../assets/truss/concept-2.jpg" alt="Design 2: open frame truss" data-ph="Figure: Design 2"><figcaption>Design&nbsp;2 (teammate): S/W 57.</figcaption></figure>
+      <figure><img src="../assets/truss/concept-3.jpg" alt="Design 3: braced A-frame truss" data-ph="Figure: Design 3"><figcaption>Design&nbsp;3 (teammate): S/W 2,897.</figcaption></figure>
+    </div>
+
+    <h2>Finite Element Model</h2>
+    <ul>
+      <li>Modeled the truss in NX as a wireframe, with each balsa member meshed as CBEAM elements. Member cross-sections used PBEAML properties from the supplied stock, including built-up box, I, T and channel sections, with one-sided sections offset so their centroids sat on the member axis.</li>
+      <li>Modeled balsa as isotropic (E&nbsp;=&nbsp;550&nbsp;ksi, ultimate strength 1,000&nbsp;psi).</li>
+      <li>Pinned the six feet in translation (SPC&nbsp;123) and tied the six top joints to a reference node at the load plate with an RBE2 element. A 1&nbsp;lbf reference load at that node, solved once in SOL&nbsp;105, gave both the static stresses and the buckling eigenvalues.</li>
+      <li>From each run: stress-failure load <i>P</i><sub>ULT</sub>&nbsp;=&nbsp;(σ<sub>ult</sub>&nbsp;/&nbsp;|σ|<sub>max</sub>)&nbsp;·&nbsp;<i>P</i><sub>ref</sub>; critical buckling load <i>P</i><sub>CR</sub>&nbsp;=&nbsp;λ<sub>1</sub>&nbsp;·&nbsp;<i>P</i><sub>ref</sub>; and strength-to-weight S/W&nbsp;=&nbsp;min(<i>P</i><sub>ULT</sub>, <i>P</i><sub>CR</sub>, 250&nbsp;lbf)&nbsp;/&nbsp;<i>W</i>.</li>
+    </ul>
+    <div class="fig-row two" style="margin-top:16px">
+      <figure><img src="../assets/truss/initial-geometry.jpg" alt="Wireframe of Design 1 with 18.25 inch height, 6 inch and 12 inch base dimensions" data-ph="Figure: initial geometry"><figcaption>Design&nbsp;1 geometry.</figcaption></figure>
+      <figure><img src="../assets/truss/initial-bcs.jpg" alt="Design 1 with color-coded balsa cross-sections, a 1 lbf load at the top and SPC 123 constraints at the six feet" data-ph="Figure: loads and boundary conditions"><figcaption>Cross-sections, load and boundary conditions.</figcaption></figure>
+    </div>
+
+    <h2>Automating the Analysis Loop</h2>
+    <ul>
+      <li>Each design change in NX meant editing geometry, re-meshing, solving and reading results by hand. To shorten that loop, I wrote a Python script that ran Nastran from the command line, read the maximum and minimum beam stresses and the first positive buckling eigenvalue from each results (.f06) file, and computed the structural weight from the input deck.</li>
+      <li>It calculated <i>P</i><sub>ULT</sub>, <i>P</i><sub>CR</sub> and S/W for every run and logged them to a spreadsheet. Each design took seconds to evaluate, without transcription errors, so geometry and cross-section changes could be compared directly and only improvements kept.</li>
+      <li>The team refined the baseline over several rounds: I reduced the number of elements and created new cross-sections, one teammate adjusted the geometry angles and another the cross-bracing.</li>
+    </ul>
+
+    <h2>Joint-Relocation Optimizer</h2>
+    <ul>
+      <li>In an efficient truss, every member reaches its stress limit and buckling at about the same load. By hand, progress toward that slowed to a standstill, and small joint moves looked most promising, so I wrote a second Python script to make thousands of them automatically.</li>
+      <li>In the Nastran input deck, each joint is a GRID card holding its coordinates, so moving a joint means changing those coordinates. Joints were grouped in mirrored sets of up to four, which kept the truss doubly symmetric and cut the number of independent design variables by four.</li>
+      <li>Each step picked one of six move types at random with a random step size. A geometry routine of about 430 lines kept members straight, kept joints on the members passing through them and moved mesh nodes with them.</li>
+      <li>Before solving, each design was checked against the project rules: the rig envelope, the 4&nbsp;in opening, the top-platform size, member lengths, the 24&nbsp;in stock length and no members crossing without a joint. A new design replaced the current best only if S/W improved.</li>
+    </ul>
+    <table class="setup" style="margin-top:16px">
+      <tr><th>Move type</th><td>What it changes (step size)</td></tr>
+      <tr><th>Slide</th><td>A joint slides along its leg or arm (0.4–1.2&nbsp;in)</td></tr>
+      <tr><th>Foot</th><td>A foot moves in x, y or diagonally (0.25–1.0&nbsp;in)</td></tr>
+      <tr><th>Corner</th><td>A top-rectangle corner moves (0.02–0.08&nbsp;in)</td></tr>
+      <tr><th>Apex</th><td>A top-triangle point moves along y (0.1–0.5&nbsp;in)</td></tr>
+      <tr><th>Brace joint</th><td>A brace-only joint moves in 3D (σ&nbsp;=&nbsp;0.4&nbsp;in)</td></tr>
+      <tr><th>Bend</th><td>A leg or arm joint moves sideways, splitting the member in two (random 3D offset)</td></tr>
+    </table>
+
+    <h2>Results</h2>
+    <ul>
+      <li>The final design's predicted stress-failure load (249.6&nbsp;lbf) and buckling load (251.4&nbsp;lbf) differ by less than 1%, and both sit at the 250&nbsp;lbf cap. At that load most legs and arms reach peak stresses of 980–1,000&nbsp;psi, and the second and third buckling modes are close behind at 251.5 and 252.6&nbsp;lbf.</li>
+      <li>So nearly every member and both failure modes reach their limits together, and removing material anywhere lowers the failure load. The remaining slack is in the 5/16&nbsp;in box sections of the legs, which peak at about 920&nbsp;psi, and in the braces, which are already the smallest stock size.</li>
+      <li>At a predicted weight of 0.0419&nbsp;lbf, the strength-to-weight ratio is <b>5,957.5</b>, the highest of the class's 23 teams, about 10% above the next-best design and roughly twice the class median.</li>
+    </ul>
+    <table class="setup" style="margin-top:16px">
+      <tr><th>Structural weight</th><td>0.0419&nbsp;lbf</td></tr>
+      <tr><th>Stress-failure load (<i>P</i><sub>ULT</sub>)</th><td>249.61&nbsp;lbf</td></tr>
+      <tr><th>Critical buckling load (<i>P</i><sub>CR</sub>)</th><td>251.37&nbsp;lbf</td></tr>
+      <tr><th>Governing load (capped at 250&nbsp;lbf)</th><td>249.61&nbsp;lbf</td></tr>
+      <tr><th>Strength-to-weight ratio</th><td><b>5,957.5</b></td></tr>
+    </table>
+    <div class="fig-row two" style="margin-top:16px">
+      <figure><img src="../assets/truss/buckling-mode.jpg" alt="Buckling mode shape of the final truss, colored by nodal displacement" data-ph="Figure: buckling mode"><figcaption>Buckling mode of the final design at the first positive eigenvalue (251.37).</figcaption></figure>
+      <figure><img src="../assets/truss/static-stress.jpg" alt="Static von Mises stress in the final truss" data-ph="Figure: static stress"><figcaption>Static stress in the final design.</figcaption></figure>
+    </div>
+
+    <h2>Checks, Build and Test</h2>
+    <ul>
+      <li>Throughout the optimization we checked joint connectivity, the 4&nbsp;in clearance, symmetry and the mesh. We also checked the pinned-feet assumption with friction-cone calculations: every foot's reaction force stayed inside the cone, so the feet would not slide.</li>
+      <li>We built the truss from the supplied balsa, measuring member angles from the NX model, cutting members long and sanding them to fit, then load-tested it to failure.</li>
+    </ul>
+    <figure class="fig-wide" style="max-width:560px">
+      <img src="../assets/truss/built-truss.jpg" alt="The finished balsa truss on the test rig, with the load plate on top and its feet on the rig's base" data-ph="Photo: built truss on the test rig">
+      <figcaption><b>The built truss</b> on the test rig.</figcaption>
+    </figure>
+    <ul>
+      <li>A teammate's 3D breakout model of one joint showed stresses about 6.5 times higher than the beam model predicted there. We expected the physical truss to fail well below the model's prediction because of geometric imperfections, varying material properties and low glue adhesion strength, and glue adds weight the model doesn't include. The breakout results point to improving member orientation, increasing contact area between members and reinforcing joints.</li>
+    </ul>
+  </div>
+
+  <nav class="pager" aria-label="Project navigation">
+    <a href="../index.html#projects">← All projects</a>
+    <a href="energetiq-thermal.html">Next: Water-Cooled Next-Gen Lamp Head →</a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span><a href="mailto:amarley@u.rochester.edu">amarley@u.rochester.edu</a> · <a href="https://www.linkedin.com/in/aidan-marley">LinkedIn</a></span>
+  </div>
+</footer>
+
+<script src="../js/site.js"></script>
+</body>
+</html>

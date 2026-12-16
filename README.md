@@ -7,6 +7,7 @@ A static site for GitHub Pages. No build step: upload these files to the `amarle
 ```
 index.html                         Home: intro, highlights, project cards, about, skills, education
 projects/pneumatic-engine.html     Engine project
+projects/balsa-truss-optimization.html  Balsa truss: Nastran model, Python automation and optimizer
 projects/sailboat-hull-cfd.html    Hull planing CFD project (in progress)
 projects/wind-turbine-blades.html  Aerodynamics project (with exploded CAD video)
 projects/energetiq-thermal.html    Internship, text-first (confidentiality)
@@ -53,6 +54,11 @@ Every figure already points to a file path. Save your image or video at that exa
 **Translation stage** (`assets/translation-stage/`)
 - Added from the lab report: `card.jpg` (setup photo, also the page hero), `servo-range-x.png`, `lvdt-fit-x.png`, `logo-vertices.png`, `dotted-r.png`, `final-r.jpg` (rotated 180° so the R reads upright)
 - Optional: `drawing.mp4` (a clip of the stage drawing) could replace the hero photo
+
+**Balsa truss** (`assets/truss/`)
+- Added from the Group 09 FDR report: `hero.jpg`, `card.jpg`, `concept-1/2/3.jpg`, `initial-geometry.jpg`, `initial-bcs.jpg`, `final-iso.jpg`, `final-side.jpg`, `buckling-mode.jpg`, `static-stress.jpg`
+- `built-truss.jpg` — added (frame from the test video, cropped so no faces are in frame)
+- `card.jpg` — NX model (left) beside the built truss (right), like the engine card
 
 **Engine** (`assets/engine/`)
 - Rebuilt from the P1 report and the bench-test video; see the v17 notes below
